@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>WAATAA GLOBALMIND AI</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;overflow:hidden;font-family:'Inter',sans-serif;background:#0a0a0f;color:#fff;}
+.slide{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;align-items:center;padding:5vh 6vw;overflow:hidden;}
+.slide.active{display:flex;}
+canvas.bg{position:absolute;inset:0;z-index:0;pointer-events:none;}
+.ov{position:absolute;inset:0;z-index:1;pointer-events:none;}
+.sc{position:relative;z-index:2;width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;}
+.r{opacity:0;transform:translateY(20px);transition:opacity .5s ease,transform .5s ease;}
+.r.on{opacity:1;transform:translateY(0);}
+.nav{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;z-index:9999;background:rgba(20,20,30,0.9);backdrop-filter:blur(14px);padding:10px 22px;border-radius:50px;border:1px solid rgba(255,255,255,0.15);}
+.nav button{background:none;border:none;color:#fff;cursor:pointer;font-size:20px;opacity:.8;}
+.nav button:hover{opacity:1;}
+.ctr{font-size:12px;color:rgba(255,255,255,0.5);min-width:52px;text-align:center;}
+.dots{display:flex;gap:5px;}
+.dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,0.2);cursor:pointer;transition:all .3s;}
+.dot.on{background:#f59e0b;width:18px;border-radius:3px;}
+.hint{position:fixed;bottom:62px;left:50%;transform:translateX(-50%);font-size:10px;color:rgba(255,255,255,0.2);letter-spacing:2px;text-transform:uppercase;z-index:9998;pointer-events:none;}
+:root{--g:#f59e0b;--o:#f97316;--t:#14b8a6;--b:#3b82f6;--p:#8b5cf6;}
+.gt{background:linear-gradient(135deg,#f59e0b,#f97316,#ef4444);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.gt2{background:linear-gradient(135deg,#14b8a6,#3b82f6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.tag{font-size:clamp(9px,.9vw,12px);letter-spacing:3px;text-transform:uppercase;color:var(--g);margin-bottom:8px;}
+.ttl{font-size:clamp(24px,3.5vw,48px);font-weight:800;line-height:1.15;margin-bottom:6px;}
+.sub{font-size:clamp(11px,1.1vw,15px);color:rgba(255,255,255,0.45);margin-bottom:16px;}
+.sh{width:100%;margin-bottom:clamp(6px,1.2vh,14px);}
+/* COVER */
+.cover-wrap{display:flex;flex-direction:column;width:100%;height:100%;align-items:center;justify-content:flex-start;padding-top:2vh;}
+.cover-top{width:100%;text-align:center;padding-bottom:1vh;}
+.cover-body{display:flex;width:100%;flex:1;align-items:center;gap:2vw;}
+.cover-map{flex:0 0 44%;display:flex;align-items:center;justify-content:center;}
+.cover-right{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:clamp(8px,1.2vh,16px);}
+.cover-h1{font-size:clamp(28px,4.5vw,70px);font-weight:900;line-height:1.1;display:flex;flex-direction:column;align-items:center;}
+.cover-tag{font-size:clamp(11px,1.2vw,16px);color:rgba(255,255,255,0.6);line-height:2;}
+.badge{padding:6px 20px;border:1px solid rgba(245,158,11,0.45);border-radius:50px;font-size:clamp(9px,.9vw,12px);letter-spacing:2px;color:var(--g);text-transform:uppercase;}
+/* STORY */
+.story-wrap{display:flex;gap:3vw;width:100%;align-items:stretch;flex:1;}
+.story-vid{flex:1;border-radius:16px;overflow:hidden;border:1px solid rgba(245,158,11,0.25);background:#111;min-height:140px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:pointer;position:relative;}
+.story-vid img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.65;}
+.play-btn{position:relative;z-index:2;width:clamp(36px,4vw,56px);height:clamp(36px,4vw,56px);border-radius:50%;background:linear-gradient(135deg,#f59e0b,#f97316);display:flex;align-items:center;justify-content:center;font-size:clamp(14px,1.8vw,20px);box-shadow:0 0 24px rgba(245,158,11,.5);}
+.vlbl{position:relative;z-index:2;font-size:clamp(11px,1.1vw,14px);color:#fff;font-weight:600;}
+.vhint{position:relative;z-index:2;font-size:clamp(9px,.9vw,11px);color:rgba(255,255,255,.3);}
+.story-text{flex:1;display:flex;flex-direction:column;justify-content:center;gap:clamp(6px,1.2vh,12px);}
+.story-text p{font-size:clamp(12px,1.1vw,15px);color:rgba(255,255,255,.65);line-height:1.8;}
+.sq{border-left:3px solid var(--g);padding-left:14px;font-size:clamp(12px,1.1vw,15px);font-style:italic;color:rgba(255,255,255,.8);line-height:1.7;}
+/* TOC */
+.toc-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(6px,.8vh,10px);width:100%;}
+.toc-item{display:flex;align-items:center;gap:10px;padding:clamp(8px,1.2vh,14px) clamp(10px,1.2vw,18px);border-radius:10px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);cursor:pointer;transition:all .2s;}
+.toc-item:hover{background:rgba(245,158,11,0.09);border-color:rgba(245,158,11,.35);}
+.toc-num{font-size:clamp(9px,.9vw,12px);font-weight:700;color:var(--g);min-width:22px;}
+.toc-lbl{font-size:clamp(11px,1.1vw,14px);color:rgba(255,255,255,.75);}
+/* VISION */
+.vcards{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(8px,1.2vw,18px);width:100%;}
+.vcard{padding:clamp(12px,2vh,22px);border-radius:16px;background:rgba(0,0,0,.45);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.1);text-align:center;}
+.vcard .ic{font-size:clamp(22px,2.8vw,38px);margin-bottom:8px;}
+.vcard h3{font-size:clamp(12px,1.2vw,17px);font-weight:700;margin-bottom:6px;}
+.vcard p{font-size:clamp(11px,1vw,13px);color:rgba(255,255,255,.55);line-height:1.6;}
+/* PROBLEM */
+.stats{display:flex;gap:clamp(8px,1.2vw,16px);width:100%;margin-bottom:clamp(8px,1.5vh,16px);}
+.sbox{flex:1;padding:clamp(10px,2vh,22px);border-radius:14px;background:rgba(0,0,0,.5);border:1px solid rgba(239,68,68,.3);text-align:center;}
+.sbox .n{font-size:clamp(22px,3.2vw,44px);font-weight:900;color:#ef4444;}
+.sbox .l{font-size:clamp(10px,.9vw,13px);color:rgba(255,255,255,.45);margin-top:4px;}
+.ppts{display:flex;flex-direction:column;gap:clamp(6px,1vh,12px);width:100%;}
+.pp{display:flex;gap:12px;padding:clamp(10px,1.5vh,16px);border-radius:10px;background:rgba(0,0,0,.45);border-left:3px solid #ef4444;}
+.pp .d{width:7px;height:7px;border-radius:50%;background:#ef4444;margin-top:5px;flex-shrink:0;}
+.pp p{font-size:clamp(11px,1.1vw,14px);color:rgba(255,255,255,.7);line-height:1.5;}
+/* SOLUTION */
+.sol-intro{text-align:center;margin-bottom:clamp(8px,1.2vh,14px);font-size:clamp(11px,1.1vw,15px);color:rgba(255,255,255,.65);max-width:680px;line-height:1.7;}
+.sol-wrap{display:grid;grid-template-columns:1fr 1fr;gap:clamp(8px,1.2vw,16px);width:100%;}
+.scrd{padding:clamp(12px,2vh,22px);border-radius:14px;background:rgba(0,0,0,.45);border:1px solid rgba(59,130,246,.2);}
+.scrd h3{font-size:clamp(12px,1.2vw,17px);font-weight:700;margin-bottom:6px;color:var(--b);}
+.scrd p{font-size:clamp(11px,1vw,13px);color:rgba(255,255,255,.55);line-height:1.5;}
+/* MODULES */
+.mods{display:grid;grid-template-columns:1fr 1fr;gap:clamp(8px,1.2vw,16px);width:100%;}
+.mod{padding:clamp(12px,2vh,22px);border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);display:flex;gap:12px;}
+.mic{font-size:clamp(20px,2.2vw,32px);flex-shrink:0;}
+.mod h3{font-size:clamp(11px,1.1vw,16px);font-weight:700;margin-bottom:5px;}
+.mod ul{padding-left:14px;}
+.mod ul li{font-size:clamp(10px,.95vw,13px);color:rgba(255,255,255,.5);line-height:1.7;}
+/* AUDIENCE */
+.auds{display:grid;grid-template-columns:1fr 1fr;gap:clamp(8px,1.2vw,16px);width:100%;}
+.acard{padding:clamp(12px,2vh,22px);border-radius:14px;background:rgba(139,92,246,.07);border:1px solid rgba(139,92,246,.2);display:flex;gap:12px;}
+.acard .ai{font-size:clamp(20px,2.2vw,32px);}
+.acard h3{font-size:clamp(11px,1.1vw,16px);font-weight:700;margin-bottom:4px;color:#c4b5fd;}
+.acard p{font-size:clamp(10px,.95vw,13px);color:rgba(255,255,255,.5);line-height:1.5;}
+/* MARKET */
+.mbars{display:flex;flex-direction:column;gap:clamp(8px,1.4vh,14px);width:100%;}
+.mrow{display:flex;align-items:center;gap:14px;}
+.mlbl{font-size:clamp(11px,1.1vw,14px);color:rgba(255,255,255,.6);min-width:clamp(140px,16vw,210px);}
+.mbar{height:clamp(24px,3vh,36px);border-radius:7px;display:flex;align-items:center;padding-left:12px;font-size:clamp(11px,1.1vw,14px);font-weight:700;}
+.mnote{font-size:clamp(11px,1.1vw,15px);color:rgba(255,255,255,.35);font-style:italic;text-align:center;margin-top:10px;}
+/* TRACTION */
+.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(8px,1.2vw,14px);width:100%;margin-bottom:clamp(8px,1.2vh,14px);}
+.tcard{padding:clamp(10px,2vh,22px);border-radius:14px;background:rgba(20,184,166,.07);border:1px solid rgba(20,184,166,.2);text-align:center;}
+.tcard .tn{font-size:clamp(20px,2.8vw,40px);font-weight:900;color:var(--t);}
+.tcard .tl{font-size:clamp(10px,.9vw,13px);color:rgba(255,255,255,.45);margin-top:3px;}
+.miles{display:flex;flex-direction:column;gap:clamp(5px,.8vh,10px);width:100%;}
+.mile{display:flex;align-items:center;gap:10px;padding:clamp(8px,1.2vh,14px);border-radius:9px;background:rgba(255,255,255,.03);}
+.mile span{color:var(--t);font-size:clamp(12px,1.2vw,16px);}
+.mile p{font-size:clamp(11px,1.1vw,14px);color:rgba(255,255,255,.6);}
+/* GOALS */
+.goals{display:flex;flex-direction:column;gap:clamp(6px,1vh,12px);width:100%;}
+.goal{display:flex;align-items:center;gap:clamp(10px,1.5vw,20px);padding:clamp(10px,1.6vh,18px);border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);}
+.gn{font-size:clamp(20px,2.5vw,36px);font-weight:900;color:var(--g);min-width:clamp(30px,3.5vw,48px);}
+.gt3 h3{font-size:clamp(11px,1.1vw,16px);font-weight:700;margin-bottom:3px;}
+.gt3 p{font-size:clamp(10px,.95vw,13px);color:rgba(255,255,255,.45);}
+.gbar{height:5px;border-radius:3px;background:rgba(255,255,255,.08);width:clamp(50px,6vw,90px);overflow:hidden;margin-left:auto;}
+.gbf{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--g),var(--o));}
+/* PARTNERS */
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(8px,1.2vw,14px);width:100%;}
+.pcard{padding:clamp(10px,2vh,20px);border-radius:14px;background:rgba(249,115,22,.06);border:1px solid rgba(249,115,22,.18);text-align:center;}
+.pcard .pi{font-size:clamp(18px,2vw,28px);margin-bottom:6px;}
+.pcard h3{font-size:clamp(11px,1.1vw,14px);font-weight:700;margin-bottom:4px;color:#fb923c;}
+.pcard p{font-size:clamp(10px,.9vw,12px);color:rgba(255,255,255,.45);line-height:1.4;}
+/* ASK */
+.agrid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(8px,1.2vw,16px);width:100%;margin-bottom:clamp(10px,1.5vh,16px);}
+.acard2{padding:clamp(12px,2.5vh,26px);border-radius:16px;background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.2);text-align:center;}
+.acard2 .am{font-size:clamp(24px,3.2vw,48px);font-weight:900;color:var(--g);}
+.acard2 .at{font-size:clamp(10px,.9vw,13px);color:rgba(255,255,255,.45);margin:4px 0 8px;}
+.acard2 p{font-size:clamp(10px,.95vw,13px);color:rgba(255,255,255,.55);line-height:1.5;}
+.ause{display:flex;flex-direction:column;gap:clamp(5px,.9vh,10px);width:100%;}
+.uitem{display:flex;align-items:center;gap:10px;font-size:clamp(11px,1.1vw,14px);color:rgba(255,255,255,.65);}
+.ud{width:7px;height:7px;border-radius:50%;background:var(--g);flex-shrink:0;}
+/* TECH */
+.tstack{display:flex;flex-direction:column;gap:clamp(6px,1vh,12px);width:100%;}
+.tlayer{display:flex;align-items:center;gap:clamp(10px,1.5vw,18px);padding:clamp(10px,1.6vh,18px);border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);}
+.tlayer .ti{font-size:clamp(18px,1.8vw,26px);min-width:clamp(24px,2.5vw,34px);}
+.tlayer h3{font-size:clamp(11px,1.1vw,16px);font-weight:700;min-width:clamp(120px,14vw,190px);}
+.tlayer p{font-size:clamp(10px,.95vw,13px);color:rgba(255,255,255,.45);}
+.tbdg{margin-left:auto;font-size:clamp(9px,.9vw,12px);padding:3px 10px;border-radius:20px;background:rgba(59,130,246,.15);color:var(--b);border:1px solid rgba(59,130,246,.25);white-space:nowrap;}
+/* CTA */
+.cta{text-align:center;max-width:720px;}
+.cta h1{font-size:clamp(24px,4vw,56px);font-weight:900;line-height:1.12;margin-bottom:clamp(10px,2vh,22px);}
+.cta p{font-size:clamp(12px,1.2vw,17px);color:rgba(255,255,255,.6);line-height:1.7;margin-bottom:clamp(14px,2.5vh,28px);}
+.cbts{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+.bp{padding:clamp(10px,1.5vh,16px) clamp(20px,2.5vw,34px);border-radius:50px;background:linear-gradient(135deg,#f59e0b,#f97316);color:#000;font-weight:700;font-size:clamp(12px,1.2vw,16px);border:none;cursor:pointer;}
+.bs{padding:clamp(10px,1.5vh,16px) clamp(20px,2.5vw,34px);border-radius:50px;background:transparent;color:#fff;font-weight:600;font-size:clamp(12px,1.2vw,16px);border:1px solid rgba(255,255,255,.25);cursor:pointer;}
+.ci{margin-top:clamp(12px,2vh,22px);font-size:clamp(10px,1vw,13px);color:rgba(255,255,255,.25);letter-spacing:1px;}
+/* TEAM */
+.tgrid2{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(8px,1.2vw,16px);width:100%;}
+.tcard2{padding:clamp(12px,2vh,22px);border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);text-align:center;}
+.tav{width:clamp(36px,4vw,56px);height:clamp(36px,4vw,56px);border-radius:50%;background:linear-gradient(135deg,#f59e0b,#f97316);display:flex;align-items:center;justify-content:center;font-size:clamp(16px,1.8vw,26px);margin:0 auto clamp(6px,1vh,12px);}
+.tcard2 h3{font-size:clamp(11px,1.1vw,15px);font-weight:700;margin-bottom:3px;}
+.tcard2 .rl{font-size:clamp(9px,.9vw,12px);color:var(--g);margin-bottom:5px;}
+.tcard2 p{font-size:clamp(10px,.9vw,12px);color:rgba(255,255,255,.45);line-height:1.5;}
+/* THANK YOU */
+.ty{text-align:center;max-width:720px;}
+.ty h1{font-size:clamp(40px,6vw,80px);font-weight:900;line-height:1.1;margin-bottom:clamp(10px,2vh,22px);}
+.ty p{font-size:clamp(12px,1.3vw,18px);color:rgba(255,255,255,.6);max-width:560px;line-height:1.8;margin:0 auto clamp(16px,2.8vh,32px);}
+.ty-icons{display:flex;gap:clamp(20px,3.5vw,48px);justify-content:center;margin-bottom:clamp(12px,2vh,22px);}
+.ty-icon .em{font-size:clamp(22px,2.8vw,40px);margin-bottom:6px;}
+.ty-icon .lb{font-size:clamp(10px,1vw,13px);color:rgba(255,255,255,.35);}
+.ty-footer{font-size:clamp(9px,.9vw,12px);color:rgba(255,255,255,.15);letter-spacing:2px;text-transform:uppercase;}
+</style>
+</head>
+<body>
+
+<!-- SLIDE 1 -->
+<div class="slide active" id="slide-1">
+  <canvas class="bg" id="c1"></canvas>
+  <div class="sc">
+    <div class="cover-wrap">
+      <div class="cover-top">
+        <div class="r" style="color:#22c55e;font-size:clamp(18px,2.5vw,42px);font-weight:900;text-shadow:0 0 18px rgba(34,197,94,0.6);letter-spacing:6px;">WAATAA TECHNOLOGY</div>
+      </div>
+      <div class="cover-body">
+        <div class="cover-map r">
+          <svg viewBox="0 0 400 520" style="width:90%;height:90%;" xmlns="http://www.w3.org/2000/svg">
+            <defs><radialGradient id="ag" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#f59e0b" stop-opacity="0.32"/><stop offset="100%" stop-color="#f97316" stop-opacity="0.06"/></radialGradient><filter id="gl"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+            <path filter="url(#gl)" fill="url(#ag)" stroke="#f59e0b" stroke-width="1.5" stroke-opacity="0.65" d="M200,15 C185,15 168,19 154,27 C138,36 126,49 115,63 C103,79 93,97 85,116 C76,137 69,158 64,180 C58,204 55,228 54,252 C53,275 55,298 59,320 C63,340 70,359 78,377 C88,398 101,417 115,433 C130,449 147,460 162,469 C174,476 183,481 192,484 C196,485 198,486 200,486 C202,486 204,485 208,484 C217,481 226,476 238,469 C253,460 270,449 285,433 C299,417 312,398 322,377 C330,359 337,340 341,320 C345,298 347,275 346,252 C345,228 342,204 336,180 C331,158 324,137 315,116 C307,97 297,79 285,63 C274,49 262,36 246,27 C232,19 215,15 200,15Z"/>
+            <circle cx="168" cy="152" r="5" fill="#f59e0b" filter="url(#gl)"><animate attributeName="r" values="4;8;4" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0.4;1" dur="2s" repeatCount="indefinite"/></circle>
+            <circle cx="228" cy="198" r="4" fill="#14b8a6" filter="url(#gl)"><animate attributeName="r" values="3;7;3" dur="2.5s" repeatCount="indefinite"/></circle>
+            <circle cx="152" cy="272" r="5" fill="#f97316" filter="url(#gl)"><animate attributeName="r" values="4;8;4" dur="1.8s" repeatCount="indefinite"/></circle>
+            <circle cx="244" cy="302" r="4" fill="#f59e0b" filter="url(#gl)"><animate attributeName="r" values="3;7;3" dur="3s" repeatCount="indefinite"/></circle>
+            <circle cx="200" cy="342" r="4" fill="#3b82f6" filter="url(#gl)"><animate attributeName="r" values="3;6;3" dur="2.2s" repeatCount="indefinite"/></circle>
+            <line x1="168" y1="152" x2="228" y2="198" stroke="#f59e0b" stroke-width="1.2" stroke-opacity="0.4"/>
+            <line x1="228" y1="198" x2="152" y2="272" stroke="#14b8a6" stroke-width="1.2" stroke-opacity="0.4"/>
+            <line x1="228" y1="198" x2="244" y2="302" stroke="#f97316" stroke-width="1.2" stroke-opacity="0.4"/>
+            <line x1="152" y1="272" x2="200" y2="342" stroke="#f59e0b" stroke-width="1.2" stroke-opacity="0.35"/>
+            <line x1="244" y1="302" x2="200" y2="342" stroke="#3b82f6" stroke-width="1.2" stroke-opacity="0.35"/>
+          </svg>
+        </div>
+        <div class="cover-right">
+          <div class="cover-h1 r">
+            <span class="gt" style="text-align:center;">WAATAA</span>
+            <span style="font-size:0.52em;font-weight:900;letter-spacing:8px;background:linear-gradient(135deg,#14b8a6,#3b82f6,#8b5cf6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">GLOBALMIND</span>
+            <span style="color:#fff;font-size:1em;font-weight:900;">AI</span>
+          </div>
+          <p class="cover-tag r">
+            <span style="color:#f59e0b;font-weight:700;">🌍 Empowering Africa</span><span style="color:rgba(255,255,255,0.4);"> through </span><span style="color:#3b82f6;font-weight:700;">🎓 AI education</span><span style="color:rgba(255,255,255,0.4)">, </span><span style="color:#8b5cf6;font-weight:700;">🔬 research</span><span style="color:rgba(255,255,255,0.4)">, and </span><span style="color:#14b8a6;font-weight:700;">💡 innovation</span><span style="color:rgba(255,255,255,0.4);"> — </span><span style="color:#f97316;font-weight:700;">🚀 building the future</span><span style="color:rgba(255,255,255,0.4)">, </span><span style="color:#22c55e;font-weight:700;">🧠 one mind at a time.</span>
+          </p>
+          <div class="badge r">Africa's AI Ecosystem</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 2 -->
+<div class="slide" id="slide-2">
+  <canvas class="bg" id="c2"></canvas>
+  <div class="ov" style="background:rgba(10,10,15,.7);"></div>
+  <div class="sc">
+    <div class="sh"><div class="tag r">Our Journey</div><div class="ttl r">Behind the <span class="gt">Story</span></div></div>
+    <div class="story-wrap" style="flex:1;padding-bottom:56px;">
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;" class="r">
+        <div style="font-size:clamp(10px,.95vw,13px);font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:#f59e0b;text-align:center;">PM ABIY AHMED SPEECH ON DIGITAL ETHIOPIA 2030</div>
+        <div class="story-vid" style="flex:1;border-radius:16px;overflow:hidden;border:1px solid rgba(245,158,11,0.25);background:#111;min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:pointer;position:relative;" onclick="window.open('https://www.youtube.com/watch?v=Duy4iSNHt_4','_blank');event.stopPropagation();">
+          <img src="https://img.youtube.com/vi/Duy4iSNHt_4/maxresdefault.jpg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.65;"/>
+          <div class="play-btn" style="position:relative;z-index:2;width:clamp(36px,4vw,56px);height:clamp(36px,4vw,56px);border-radius:50%;background:linear-gradient(135deg,#f59e0b,#f97316);display:flex;align-items:center;justify-content:center;font-size:clamp(14px,1.8vw,20px);box-shadow:0 0 24px rgba(245,158,11,.5);">▶</div>
+          <div style="position:relative;z-index:2;font-size:clamp(11px,1.1vw,14px);color:#fff;font-weight:600;">Watch on YouTube</div>
+          <div style="position:relative;z-index:2;font-size:clamp(9px,.9vw,11px);color:rgba(255,255,255,.3);">Click to open</div>
+        </div>
+      </div>
+      <div class="story-text" style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:clamp(5px,.8vh,10px);">
+        <p class="r" style="font-weight:700;text-transform:uppercase;font-size:clamp(9px,.82vw,11.5px);line-height:1.7;flex:1;text-align:justify;">
+          <span style="color:#14b8a6;">THE WORLD IS SHIFTING</span><span style="color:#fff;"> FROM </span><span style="color:#f59e0b;">INDUSTRY 4.0</span><span style="color:#fff;"> — DRIVEN BY AI, ROBOTICS, IOT & ADVANCED DATA SCIENCE — TO </span><span style="color:#8b5cf6;">INDUSTRY 5.0</span><span style="color:#fff;">, WHERE </span><span style="color:#22c55e;">HUMAN-CENTRED INTELLIGENCE</span><span style="color:#fff;"> LEADS. DEVELOPED NATIONS ARE INVESTING MASSIVELY IN </span><span style="color:#3b82f6;">DIGITAL INFRASTRUCTURE, SKILLED TALENT & R&D ECOSYSTEMS</span><span style="color:#fff;"> — BUILDING INDUSTRIES THAT ARE CLEANER, SMARTER, AND MORE SUSTAINABLE.</span>
+        </p>
+        <p class="r" style="font-weight:700;text-transform:uppercase;font-size:clamp(9px,.82vw,11.5px);line-height:1.7;flex:1;text-align:justify;">
+          <span style="color:#fff;">FOR </span><span style="color:#f59e0b;">DEVELOPING NATIONS LIKE ETHIOPIA & KENYA</span><span style="color:#fff;">, THIS SHIFT BRINGS BOTH </span><span style="color:#22c55e;">OPPORTUNITY</span><span style="color:#fff;"> AND </span><span style="color:#ef4444;">CHALLENGE</span><span style="color:#fff;">. THE PATH FORWARD REQUIRES </span><span style="color:#3b82f6;">DIGITAL INFRASTRUCTURE INVESTMENT, EXPANDING TECH EDUCATION, ENABLING STARTUPS,</span><span style="color:#fff;"> AND </span><span style="color:#f59e0b;">BROADENING INTERNET ACCESS</span><span style="color:#fff;"> — CREATING JOBS, DRIVING ECONOMIC TRANSFORMATION, AND </span><span style="color:#22c55e;">SECURING A SEAT AT THE GLOBAL TECH TABLE</span><span style="color:#fff;">.</span>
+        </p>
+        <p class="r" style="font-weight:700;text-transform:uppercase;font-size:clamp(9px,.82vw,11.5px);line-height:1.7;flex:1;text-align:justify;">
+          <span style="color:#14b8a6;">DR. ABIY AHMED</span><span style="color:#fff;"> EMPHASIZES THAT THE FUTURE OF </span><span style="color:#22c55e;">ECONOMIC GROWTH</span><span style="color:#fff;"> LIES IN EMBRACING </span><span style="color:#f59e0b;">ADVANCED TECHNOLOGIES</span><span style="color:#fff;"> WHILE KEEPING </span><span style="color:#8b5cf6;">HUMAN CREATIVITY</span><span style="color:#fff;"> AT THE CENTER OF INNOVATION. </span><span style="color:#3b82f6;">INDUSTRY 5.0</span><span style="color:#fff;"> REPRESENTS A NEW ERA WHERE </span><span style="color:#f97316;">ARTIFICIAL INTELLIGENCE, AUTOMATION & DIGITAL SYSTEMS</span><span style="color:#fff;"> WORK TOGETHER WITH </span><span style="color:#22c55e;">HUMAN TALENT</span><span style="color:#fff;"> TO SOLVE COMPLEX </span><span style="color:#f59e0b;">SOCIETAL CHALLENGES</span><span style="color:#fff;">.</span>
+        </p>
+        <p class="r" style="font-weight:700;text-transform:uppercase;font-size:clamp(9px,.82vw,11.5px);line-height:1.7;flex:1;text-align:justify;">
+          <span style="color:#fff;">WAATAA GLOBALMIND AI WAS BORN FROM A SIMPLE BUT </span><span style="color:#f97316;">URGENT TRUTH</span><span style="color:#fff;">: THE WORLD DOES NOT HAVE A SHORTAGE OF AI TALENT — IT HAS A </span><span style="color:#ef4444;">DISTRIBUTION PROBLEM</span><span style="color:#fff;">. ACROSS </span><span style="color:#f59e0b;">AFRICA AND THE GLOBAL SOUTH</span><span style="color:#fff;">, BRILLIANT MINDS CONTINUE TO BE </span><span style="color:#ef4444;">OVERLOOKED</span><span style="color:#fff;"> — NOT BECAUSE THEY LACK ABILITY, BUT BECAUSE THEY LACK ACCESS TO </span><span style="color:#3b82f6;">TOOLS, EDUCATION,</span><span style="color:#fff;"> AND </span><span style="color:#3b82f6;">GLOBALLY RECOGNIZED CREDENTIALS</span><span style="color:#fff;">.</span>
+        </p>
+        <p class="r" style="font-weight:700;text-transform:uppercase;font-size:clamp(9px,.82vw,11.5px);line-height:1.7;flex:1;">
+          <span style="color:#fff;">WE HAVE WATCHED </span><span style="color:#ef4444;">TALENTED STUDENTS REJECTED</span><span style="color:#fff;"> AND </span><span style="color:#f97316;">BUSINESSES DESPERATE FOR DIGITAL TRANSFORMATION</span><span style="color:#fff;"> WITH NO LOCAL EXPERTISE TO TURN TO. BUILT FROM </span><span style="color:#8b5cf6;">FRUSTRATION</span><span style="color:#fff;"> AND DRIVEN BY </span><span style="color:#22c55e;">MISSION</span><span style="color:#fff;">, WAATAA WAS CREATED TO </span><span style="color:#14b8a6;">VERIFY</span><span style="color:#fff;">, </span><span style="color:#3b82f6;">EDUCATE</span><span style="color:#fff;">, AND </span><span style="color:#f59e0b;">CONNECT</span><span style="color:#fff;"> GLOBAL AI TALENT IN ONE ECOSYSTEM.</span>
+        </p>
+        <div class="sq r" style="font-weight:700;text-transform:uppercase;font-size:clamp(9px,.82vw,11.5px);line-height:1.7;">
+          <span style="color:rgba(255,255,255,0.7)">"WE DID NOT BUILD WAATAA </span><span style="color:#ef4444;">FOR</span><span style="color:rgba(255,255,255,0.7)"> AFRICA; WE BUILT IT </span><span style="color:#f59e0b;font-style:italic;">WITH</span><span style="color:rgba(255,255,255,0.7)"> AFRICA — BECAUSE THE </span><span style="color:#22c55e;">TALENT WAS ALWAYS HERE</span><span style="color:rgba(255,255,255,0.7)">."</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 3 -->
+<div class="slide" id="slide-3">
+  <canvas class="bg" id="c3"></canvas>
+  <div class="ov" style="background:rgba(10,10,15,.75);"></div>
+  <div class="sc">
+    <div class="sh"><div class="tag r">Navigation</div><div class="ttl r">Table of <span class="gt">Contents</span></div></div>
+    <div class="toc-grid">
+      <div class="toc-item r" onclick="goTo(4);event.stopPropagation();"><span class="toc-num">04</span><span class="toc-lbl">Our Vision</span></div>
+      <div class="toc-item r" onclick="goTo(5);event.stopPropagation();"><span class="toc-num">05</span><span class="toc-lbl">The Problem</span></div>
+      <div class="toc-item r" onclick="goTo(6);event.stopPropagation();"><span class="toc-num">06</span><span class="toc-lbl">The Solution</span></div>
+      <div class="toc-item r" onclick="goTo(7);event.stopPropagation();"><span class="toc-num">07</span><span class="toc-lbl">Core Modules</span></div>
+      <div class="toc-item r" onclick="goTo(8);event.stopPropagation();"><span class="toc-num">08</span><span class="toc-lbl">Target Audience</span></div>
+      <div class="toc-item r" onclick="goTo(9);event.stopPropagation();"><span class="toc-num">09</span><span class="toc-lbl">Market Opportunity</span></div>
+      <div class="toc-item r" onclick="goTo(10);event.stopPropagation();"><span class="toc-num">10</span><span class="toc-lbl">Key Milestones</span></div>
+      <div class="toc-item r" onclick="goTo(11);event.stopPropagation();"><span class="toc-num">11</span><span class="toc-lbl">Strategic Goals</span></div>
+      <div class="toc-item r" onclick="goTo(12);event.stopPropagation();"><span class="toc-num">12</span><span class="toc-lbl">Competitors as Partners</span></div>
+      <div class="toc-item r" onclick="goTo(13);event.stopPropagation();"><span class="toc-num">13</span><span class="toc-lbl">The Ask</span></div>
+      <div class="toc-item r" onclick="goTo(14);event.stopPropagation();"><span class="toc-num">14</span><span class="toc-lbl">Technical Architecture</span></div>
+      <div class="toc-item r" onclick="goTo(15);event.stopPropagation();"><span class="toc-num">15</span><span class="toc-lbl">Call to Action</span></div>
+      <div class="toc-item r" onclick="goTo(16);event.stopPropagation();"><span class="toc-num">16</span><span class="toc-lbl">Team</span></div>
+      <div class="toc-item r" onclick="goTo(17);event.stopPropagation();"><span class="toc-num">17</span><span class="toc-lbl">Thank You</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 4 -->
+<div class="slide" id="slide-4">
+  <canvas class="bg" id="c4"></canvas>
+  <div class="ov" style="background:radial-gradient(ellipse at 20% 50%,rgba(20,184,166,.18),transparent 60%),rgba(10,10,15,.6);"></div>
+  <div class="sc">
+    <div class="sh"><div class="tag r">Why We Exist</div><div class="ttl r">Our <span class="gt2">Vision</span></div><div class="sub r">A future where every African has access to the power of AI</div></div>
+    <div class="vcards">
+      <div class="vcard r"><div class="ic">🌍</div><h3>Bridge the Gap</h3><p>Close the AI talent divide between Africa and the world through accessible education and real-world experience.</p></div>
+      <div class="vcard r"><div class="ic">💡</div><h3>Democratize AI</h3><p>Make AI learning available to students, professionals, and entrepreneurs regardless of background or geography.</p></div>
+      <div class="vcard r"><div class="ic">🚀</div><h3>Local Solutions</h3><p>Harness NLP, computer vision, and machine learning to solve Africa's most pressing challenges — locally first.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 5 -->
+<div class="slide" id="slide-5">
+  <canvas class="bg" id="c5"></canvas>
+  <div class="ov" style="background:radial-gradient(ellipse at 80% 20%,rgba(239,68,68,.2),transparent 55%),rgba(10,10,15,.65);"></div>
+  <div class="sc">
+    <div class="sh"><div class="tag r">The Challenge</div><div class="ttl r">Africa's <span style="color:#ef4444;">AI Gap</span></div></div>
+    <div class="stats">
+      <div class="sbox r"><div class="n">3%</div><div class="l">of global AI researchers are African</div></div>
+      <div class="sbox r"><div class="n">600M+</div><div class="l">youth without access to tech education</div></div>
+      <div class="sbox r"><div class="n">$10B+</div><div class="l">in AI value leaving Africa annually</div></div>
+    </div>
+    <div class="ppts">
+      <div class="pp r"><div class="d"></div><p>Africa produces less than 3% of global AI research, leaving a massive innovation deficit.</p></div>
+      <div class="pp r"><div class="d"></div><p>Talented youth lack access to structured AI education and real-world project experience.</p></div>
+      <div class="pp r"><div class="d"></div><p>Businesses and governments rely on expensive foreign AI solutions instead of local expertise.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 6 -->
+<div class="slide" id="slide-6">
+  <canvas class="bg" id="c6"></canvas>
+  <div class="ov" style="background:radial-gradient(ellipse at 50% 0%,rgba(59,130,246,.2),transparent 55%),rgba(10,10,15,.62);"></div>
+  <div class="sc">
+    <div class="sh"><div class="tag r">Our Answer</div><div class="ttl r">The <span class="gt2">Solution</span></div></div>
+    <p class="sol-intro r">WAATAA GLOBALMIND AI is a comprehensive digital ecosystem — combining education, R&D, AI products, and global collaboration into one unified platform built for Africa.</p>
+    <div class="sol-wrap">
+      <div class="scrd r"><h3>🎓 Learn</h3><p>World-class AI bootcamps creating job-ready professionals with hands-on project experience.</p></div>
+      <div class="scrd r"><h3>🔬 Innovate</h3><p>Dedicated R&D labs building AI solutions for local industries, government, and public services.</p></div>
+      <div class="scrd r"><h3>⚙️ Deploy</h3><p>AI-powered products for automation, analytics, healthcare, and smart cities — made in Africa.</p></div>
+      <div class="scrd r"><h3>🌐 Connect</h3><p>Global partnerships exporting African AI talent and bringing international resources back home.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 7 -->
+<div class="slide" id="slide-7">
+  <canvas class="bg" id="c7"></canvas>
+  <div class="ov" style="background:rgba(10,10,15,.75);"></div>
+  <div class="sc">
+    <div class="sh"><div class="tag r">Platform</div><div class="ttl r">Core <span class="gt">Modules</span></div></div>
+    <div class="mods">
+      <div class="mod r"><div class="mic">🎓</div><div><h3>AI Learning & Academy</h3><ul><li>Full Stack + AI Bootcamps</li><li>Entrepreneurship + AI Courses</li><li>Hands-on, job-ready curriculum</li></ul></div></div>
+      <div class="mod r"><div class="mic">🔬</div><div><h3>AI Research & Development</h3><ul><li>Business & government AI solutions</li><li>Local industry research</li><li>Applied ML & NLP projects</li></ul></div></div>
+      <div class="mod r"><div class="mic">⚙️</div><div><h3>AI Products & Services</h3><ul><li>Automation & analytics tools</li><li>AI agents for healthcare & education</li><li>Smart city solutions</li></ul></div></div>
+      <div class="mod r"><div class="mic">🌐</div><div><h3>Global AI Collaboration</h3><ul><li>International lab partnerships</li><li>AI talent export program</li><li>Revenue-generating global projects</li></ul></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 8 -->
+<div class="slide" id="slide-8">
+  <canvas class="bg" id="c8"></canvas>
+  <div class="ov" style="background:radial-gradient(ellipse at 60% 70%,rgba(139,92,246,.15),transparent 55%),rgba(10,10,15,.72);"></div>
+  <div class="sc">
+    <div class="sh"><div class="tag r">Who We Serve</div><div class="ttl r">Target <span style="color:#c4b5fd;">Audience</span></div></div>
+    <div class="auds">
+      <div class="acard r"><div class="ai">🎓</div><div><h3>Students & Graduates</h3><p>Youth and AI passionate learners seeking structured AI education and career pathways.</p></div></div>
+      <div class="acard r"><div class="ai">🏢</div><div><h3>Businesses & Organizations</h3><p>Companies seeking AI integration, automation, and data-driven decision-making.</p></div></div>
+      <div class="acard r"><div class="ai">🏛️</div><div><h3>Government Bodies</h3><p>Institutions pursuing digital transformation and AI-powered public service delivery.</p></div></div>
+      <div class="acard r"><div class="ai">💼</div><div><h3>Entrepreneurs</h3><p>Innovators who need AI-powered tools and technical expertise to scale their ideas.</p></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 9 -->
+<div class="slide" id="slide-9">
+  <canvas class="bg" id="c9"></canvas>
+  <div class="ov" style="background:rgba(10,10,15,.75);"></div>
+  <div class="sc">
+    <div class="sh"><div class="tag r">Opportunity</div><div class="ttl r">Market <span class="gt">Opportunity</span></div><div class="sub r">Africa's tech economy is accelerating — AI is at the center of it</div></div>
+    <div class="mbars">
+      <div class="mrow r"><span class="mlbl">Africa AI Market (2030)</span><div class="mbar" style="width:65%;background:linear-gradient(90deg,#f59e0b,#f97316);">$15B+</div></div>
+      <div class="mrow r"><span class="mlbl">African Tech Talent Pool</span><div class="mbar" style="width:54%;background:linear-gradient(90deg,#14b8a6,#3b82f6);">700M youth</div></div>
+      <div class="mrow r"><span class="mlbl">Edtech Growth Rate (Africa)</span><div class="mbar" style="width:42%;background:linear-gradient(90deg,#8b5cf6,#ec4899);">18% CAGR</div></div>
+      <div class="mrow r"><span class="mlbl">Digital Economy by 2030</span><div class="mbar" style="width:34%;background:linear-gradient(90deg,#ef4444,#f97316);">$180B</div></div>
+    </div>
+    <p class="mnote r">Africa is not a market to be served — it is a force to be unleashed.</p>
+  </div>
+</div>
+
+<!-- SLIDE 10 -->
+<div class="slide" id="slide-10">
+  <canvas class="bg" id="c10"></canvas>
+  <div class="ov" style="background:radial-gradient(ellipse at 30% 60%,rgba(20,184,166,.15),transparent 55%),rgba(10,10,15,.72);"></div>
+  <div class="sc">
+    <div class="sh"><div class="tag r">Proven Impact</div><div class="ttl r">Key Milestones — <span class="gt2">Success Story</span></div></div>
+    <div class="tgrid" style="margin-bottom:clamp(12px,1.5vh,16px);">
+      <div class="tcard r"><div class="tn">100+</div><div class="tl">Students Enrolled</div></div>
+      <div class="tcard r"><div class="tn">3</div><div class="tl">Partner Organizations</div></div>
+      <div class="tcard r"><div class="tn">3</div><div class="tl">AI Products are underDevelopment</div></div>
+      <div class="tcard r"><div class="tn">2</div><div class="tl">Countries Reached</div></div>
+      <div class="tcard r"><div class="tn">95%</div><div class="tl">Student Satisfaction</div></div>
+      <div class="tcard r"><div class="tn">$250K</div><div class="tl">Revenue Pipeline</div></div>
+    </div>
+    <div class="miles">
+      <div class="mile r"><span>✅</span><p><strong>EdTech Platform Development</strong> — Created Full Stack Website Development (MERN Stack) curriculum translated into Oromo language. MVP complete and ready for launch.</p></div>
+      <div class="mile r"><span>✅</span><p><strong>Government Digital Projects</strong> — Delivered digitalization solutions including Surveillance Camera Systems and Digital Attendance Solutions across East Wallaga and Addis Ababa regions.</p></div>
+      <div class="mile r"><span>✅</span><p><strong>International Startup Ecosystem</strong> — Active participants in Pan-African AI Conference 2024, Women ICT Innovators Program, and Global Entrepreneurship initiatives.</p></div>
+      <div class="mile r"><span>✅</span><p><strong>Institutional Problem-Solving</strong> — Resolved critical ICT infrastructure issues at Burayyuu Polytechnic College that persisted for over one year.</p></div>
+      <div class="mile r"><span>✅</span><p><strong>Media & Public Visibility</strong> — Featured across multiple media outlets publishing on technology and AI topics, building community trust.</p></div>
+      <div class="mile r"><span>✅</span><p><strong>Community Engagement</strong> — Actively educating communities through social media about technology and AI innovation.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 11 -->
+<div class="slide" id="slide-11">
+  <canvas class="bg" id="c11"></canvas>
+  <div class="ov" style="background:rgba(10,10,15,.75);"></div>
+  <div class="sc">
+    <div class="sh"><div class="tag r">Roadmap</div><div class="ttl r">Strategic <span class="gt">Goals</span></div></div>
+    <div class="goals">
+      <div class="goal r"><div class="gn">01</div><div class="gt3"><h3>Train 10,000+ AI Specialists</h3><p>Build Africa's largest cohort of job-ready AI professionals within 5 years.</p></div><div class="gbar"><div class="gbf" style="width:20%"></div></div></div>
+      <div class="goal r"><div class="gn">02</div><div class="gt3"><h3>Launch 10 AI Products</h3><p>Develop and scale AI tools serving local and global markets.</p></div><div class="gbar"><div class="gbf" style="width:30%"></div></div></div>
+      <div class="goal r"><div class="gn">03</div><div class="gt3"><h3>Build a Converging Ecosystem</h3><p>Create the continent's first integrated AI education, innovation, and business hub.</p></div><div class="gbar"><div class="gbf" style="width:40%"></div></div></div>
+      <div class="goal r"><div class="gn">04</div><div class="gt3"><h3>Export African AI Talent Globally</h3><p>Position Africa as a net exporter of world-class AI talent generating sustainable revenue.</p></div><div class="gbar"><div class="gbf" style="width:15%"></div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 12 -->
+<div class="slide" id="slide-12">
+  <canvas class="bg" id="c12"></canvas>
+  <div class="ov" style="background:radial-gradient(ellipse at 70% 30%,rgba(249,115,22,.15),transparent 55%),rgba(10,10,15,.72);"></div>
+  <div class="sc">
+    <div class="sh"><div class="tag r">Collaboration Over Competition</div><div class="ttl r">Competitors <span class="gt">as Partners</span></div></div>
+    <p class="r" style="font-size:clamp(11px,1.1vw,15px);color:rgba(255,255,255,.6);text-align:center;max-width:640px;margin-bottom:clamp(10px,1.5vh,16px);line-height:1.7;">Africa's AI challenge is too big for any one platform. We turn competition into collaboration — growing the ecosystem for everyone.</p>
+    <div class="pgrid">
+      <div class="pcard r"><div class="pi">🤝</div><h3>EdTech Platforms</h3><p>Co-develop curricula with Coursera, Andela, and ALX Africa.</p></div>
+      <div class="pcard r"><div class="pi">🔗</div><h3>AI Labs & Research</h3><p>Partner with Google DeepMind, Masakhane, and IBM Research Africa.</p></div>
+      <div class="pcard r"><div class="pi">🏗️</div><h3>Cloud Providers</h3><p>Leverage AWS, Azure, and GCP for infrastructure and co-marketing.</p></div>
+      <div class="pcard r"><div class="pi">🌍</div><h3>Pan-African Networks</h3><p>Align with AUDA-NEPAD and the AU digital agenda.</p></div>
+      <div class="pcard r"><div class="pi">💰</div><h3>VC & Impact Funds</h3><p>Co-grow with Partech Africa, TLcom, and impact investors.</p></div>
+      <div class="pcard r"><div class="pi">🎓</div><h3>Universities</h3><p>Embed GLOBALMIND curriculum as accredited university modules.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 13 -->
+<div class="slide" id="slide-13">
+  <canvas class="bg" id="c13"></canvas>
+  <div class="ov" style="background:radial-gradient(ellipse at 40% 50%,rgba(245,158,11,.15),transparent 60%),rgba(10,10,15,.68);"></div>
+  <div class="sc">
+    <div class="sh"><div class="tag r">Investment</div><div class="ttl r">The <span class="gt">Ask</span></div></div>
+    <div class="agrid">
+      <div class="acard2 r"><div class="am">100METB</div><div class="at">Funding Ask</div><p>Full-scale launch — platform development, talent training, AI products, and global expansion.</p></div>
+      <div class="acard2 r"><div class="am">10K+</div><div class="at">AI Specialists Trained</div><p>Build Africa's largest pipeline of job-ready AI professionals within 5 years.</p></div>
+      <div class="acard2 r"><div class="am">10+</div><div class="at">Countries Reached</div><p>Continental presence across Africa with a global talent export program.</p></div>
+    </div>
+    <div class="ause">
+      <div class="uitem r"><div class="ud"></div><span>40% — Platform development & AI product R&D</span></div>
+      <div class="uitem r"><div class="ud"></div><span>30% — Talent recruitment & curriculum delivery</span></div>
+      <div class="uitem r"><div class="ud"></div><span>20% — Market expansion & partnerships</span></div>
+      <div class="uitem r"><div class="ud"></div><span>10% — Operations & infrastructure</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 14 -->
+<div class="slide" id="slide-14">
+  <canvas class="bg" id="c14"></canvas>
+  <div class="ov" style="background:rgba(10,10,15,.75);"></div>
+  <div class="sc">
+    <div class="sh"><div class="tag r">Under the Hood</div><div class="ttl r">Technical <span class="gt2">Architecture</span></div></div>
+    <div class="tstack">
+      <div class="tlayer r"><div class="ti">📱</div><h3>Frontend Interface</h3><p>Web + mobile apps for access anywhere across Africa and beyond.</p><div class="tbdg">React / Flutter</div></div>
+      <div class="tlayer r"><div class="ti">🤖</div><h3>AI Agent Integration</h3><p>NLP, automation, and analytics agents embedded across all modules.</p><div class="tbdg">Python / LangChain</div></div>
+      <div class="tlayer r"><div class="ti">🎓</div><h3>AI Learning Platform</h3><p>Interactive courses, coding labs, and project-based assessments.</p><div class="tbdg">LMS / Jupyter</div></div>
+      <div class="tlayer r"><div class="ti">☁️</div><h3>Cloud Backend</h3><p>Scalable servers for AI computation, model hosting, and API services.</p><div class="tbdg">AWS / GCP</div></div>
+      <div class="tlayer r"><div class="ti">🗄️</div><h3>Data Layer</h3><p>Secure storage for training data, user progress, and model versioning.</p><div class="tbdg">PostgreSQL / S3</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 15 -->
+<div class="slide" id="slide-15">
+  <canvas class="bg" id="c15"></canvas>
+  <div class="ov" style="background:radial-gradient(ellipse at 50% 40%,rgba(245,158,11,.2),transparent 60%),rgba(10,10,15,.6);"></div>
+  <div class="sc" style="align-items:center;justify-content:center;">
+    <div class="cta">
+      <div class="tag r" style="text-align:center;">Join the Movement</div>
+      <h1 class="r">Let's Build <span class="gt">Africa's AI Future</span> Together</h1>
+      <p class="r">The talent is here. The problems are real. The opportunity is now. WAATAA GLOBALMIND AI is not just a platform — it's a promise to the next generation of African innovators.</p>
+      <div class="cbts r"><button class="bp">Partner With Us</button><button class="bs">Learn More</button></div>
+      <div class="ci r">waataa.ai &nbsp;|&nbsp; hello@waataa.ai &nbsp;|&nbsp; Africa & Global</div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 16 -->
+<div class="slide" id="slide-16">
+  <canvas class="bg" id="c16"></canvas>
+  <div class="ov" style="background:rgba(10,10,15,.75);"></div>
+  <div class="sc">
+    <div class="sh"><div class="tag r">The People</div><div class="ttl r">Our <span class="gt">Team</span></div></div>
+    <div class="tgrid2">
+      <div class="tcard2 r"><div class="tav">👨‍💼</div><h3>Esayas Chemeda Deressa</h3><div class="rl">(Engr.) — Founder & CEO</div><p>Network & Software Engineer · AI Researcher · Tech Advocate</p></div>
+      <div class="tcard2 r"><div class="tav">👤</div><h3>Chief AI Officer</h3><div class="rl">Research & Development</div><p>PhD-level AI researcher with expertise in NLP and machine learning for African languages.</p></div>
+      <div class="tcard2 r"><div class="tav">👤</div><h3>Head of Academy</h3><div class="rl">Education & Curriculum</div><p>Former edtech leader who trained 5,000+ developers across sub-Saharan Africa.</p></div>
+      <div class="tcard2 r"><div class="tav">👤</div><h3>CTO</h3><div class="rl">Platform & Engineering</div><p>Full-stack engineer and cloud architect with 10+ years building scalable AI systems.</p></div>
+      <div class="tcard2 r"><div class="tav">👤</div><h3>Head of Partnerships</h3><div class="rl">Growth & Alliances</div><p>Business development leader spanning 20+ African countries and global AI labs.</p></div>
+      <div class="tcard2 r"><div class="tav">👤</div><h3>Chief Impact Officer</h3><div class="rl">Community & Mission</div><p>Social entrepreneur keeping WAATAA's growth rooted in human impact and equity.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 17 -->
+<div class="slide" id="slide-17">
+  <canvas class="bg" id="c17"></canvas>
+  <div class="ov" style="background:radial-gradient(ellipse at 50% 50%,rgba(245,158,11,.18),transparent 65%),rgba(10,10,15,.6);"></div>
+  <div class="sc" style="align-items:center;justify-content:center;text-align:center;">
+    <div class="ty">
+      <div class="tag r" style="justify-content:center;display:flex;">With Gratitude</div>
+      <h1 class="r">Thank <span class="gt">You</span> 🙏</h1>
+      <p class="r">Thank you for your time, your belief, and your vision. Together, we have the power to transform Africa's future through the limitless potential of AI.</p>
+      <div class="ty-icons r">
+        <div class="ty-icon"><div class="em">🌍</div><div class="lb">waataa.ai</div></div>
+        <div class="ty-icon"><div class="em">✉️</div><div class="lb">hello@waataa.ai</div></div>
+        <div class="ty-icon"><div class="em">📍</div><div class="lb">Africa & Global</div></div>
+      </div>
+      <div class="ty-footer r">WAATAA Technology · GLOBALMIND AI · 2026</div>
+    </div>
+  </div>
+</div>
+
+<div class="hint" id="hint">▶ Click anywhere or press → to advance</div>
+<div class="nav" id="nav">
+  <button id="btnPrev">&#8592;</button>
+  <div class="dots" id="dots"></div>
+  <span class="ctr" id="ctr">1 / 17</span>
+  <button id="btnNext">&#8594;</button>
+</div>
+
+<script>
+const TOTAL=17;let cur=1,revIdx=0;const canvasInited={};
+const dotsEl=document.getElementById('dots');
+for(let i=1;i<=TOTAL;i++){const d=document.createElement('div');d.className='dot'+(i===1?' on':'');d.dataset.n=i;dotsEl.appendChild(d);}
+dotsEl.addEventListener('click',e=>{const n=parseInt(e.target.dataset.n);if(n){e.stopPropagation();goTo(n);}});
+function slideEl(n){return document.getElementById('slide-'+n);}
+function revealEls(n){return Array.from(slideEl(n).querySelectorAll('.r'));}
+function syncUI(){
+  document.getElementById('ctr').textContent=cur+' / '+TOTAL;
+  dotsEl.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('on',i===cur-1));
+  const rem=revealEls(cur).slice(revIdx).length;
+  document.getElementById('hint').style.opacity=rem>0?'1':'0';
+}
+function showSlide(n){
+  slideEl(cur).style.display='none';
+  cur=Math.max(1,Math.min(TOTAL,n));
+  slideEl(cur).style.display='flex';
+  revealEls(cur).forEach(el=>el.classList.remove('on'));
+  revIdx=0;revealOne();syncUI();initCanvas(cur);
+}
+function revealOne(){const els=revealEls(cur);if(revIdx<els.length){els[revIdx].classList.add('on');revIdx++;}syncUI();}
+function next(){if(revIdx<revealEls(cur).length)revealOne();else if(cur<TOTAL)showSlide(cur+1);}
+function prev(){if(cur>1)showSlide(cur-1);}
+function goTo(n){showSlide(n);}
+document.getElementById('btnNext').addEventListener('click',e=>{e.stopPropagation();next();});
+document.getElementById('btnPrev').addEventListener('click',e=>{e.stopPropagation();prev();});
+document.addEventListener('click',e=>{if(!e.target.closest('#nav'))next();});
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowDown'||e.key===' '){e.preventDefault();next();}
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();prev();}
+});
+for(let i=2;i<=TOTAL;i++)slideEl(i).style.display='none';
+revealOne();syncUI();initCanvas(1);
+function initCanvas(id){
+  const c=document.getElementById('c'+id);
+  if(!c||canvasInited[id])return;
+  canvasInited[id]=true;
+  const ctx=c.getContext('2d');
+  c.width=window.innerWidth;c.height=window.innerHeight;
+  const W=c.width,H=c.height;
+  const th=({1:{p:'#f59e0b',s:'#f97316',a:'#14b8a6'},2:{p:'#8b5cf6',s:'#3b82f6',a:'#14b8a6'},3:{p:'#f59e0b',s:'#f97316',a:'#3b82f6'},4:{p:'#14b8a6',s:'#3b82f6',a:'#f59e0b'},5:{p:'#ef4444',s:'#f97316',a:'#8b5cf6'},6:{p:'#3b82f6',s:'#8b5cf6',a:'#14b8a6'},7:{p:'#f59e0b',s:'#14b8a6',a:'#3b82f6'},8:{p:'#8b5cf6',s:'#3b82f6',a:'#f59e0b'},9:{p:'#f59e0b',s:'#f97316',a:'#14b8a6'},10:{p:'#14b8a6',s:'#3b82f6',a:'#f59e0b'},11:{p:'#f59e0b',s:'#f97316',a:'#8b5cf6'},12:{p:'#f97316',s:'#f59e0b',a:'#3b82f6'},13:{p:'#f59e0b',s:'#f97316',a:'#14b8a6'},14:{p:'#3b82f6',s:'#8b5cf6',a:'#14b8a6'},15:{p:'#f59e0b',s:'#f97316',a:'#14b8a6'},16:{p:'#f59e0b',s:'#8b5cf6',a:'#3b82f6'},17:{p:'#f59e0b',s:'#f97316',a:'#14b8a6'}})[id]||{p:'#f59e0b',s:'#f97316',a:'#14b8a6'};
+  const hSz=Math.max(W,H)/18;
+  const hexes=[];
+  for(let r=0;r<Math.ceil(H/(hSz*1.7))+2;r++)
+    for(let col=0;col<Math.ceil(W/(hSz*2))+2;col++)
+      hexes.push({x:col*hSz*2+(r%2)*hSz,y:r*hSz*1.5,pulse:Math.random()*Math.PI*2,spd:.015+Math.random()*.02,active:Math.random()>.6});
+  const pts=Array.from({length:55},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.5,vy:(Math.random()-.5)*.5,r:Math.random()*2+1}));
+  const circs=Array.from({length:14},()=>({x:Math.random()*W,y:Math.random()*H,len:80+Math.random()*150,dir:Math.random()>.5?0:1,prog:0,spd:.5+Math.random()*.7,col:Math.random()>.5?th.p:th.s}));
+  let t=0;
+  (function draw(){
+    ctx.clearRect(0,0,W,H);
+    hexes.forEach(n=>{n.pulse+=n.spd;const a=n.active?(0.055+Math.sin(n.pulse)*.035):0.02;ctx.beginPath();for(let i=0;i<6;i++){const ang=Math.PI/3*i-Math.PI/6;ctx.lineTo(n.x+hSz*.82*Math.cos(ang),n.y+hSz*.82*Math.sin(ang));}ctx.closePath();ctx.strokeStyle=th.p+(Math.floor(a*255).toString(16).padStart(2,'0'));ctx.lineWidth=.6;ctx.stroke();if(n.active){ctx.fillStyle=th.p+(Math.floor(a*.4*255).toString(16).padStart(2,'0'));ctx.fill();}});
+    circs.forEach(ci=>{ci.prog+=ci.spd;if(ci.prog>ci.len+24){ci.x=Math.random()*W;ci.y=Math.random()*H;ci.prog=0;}const s=Math.max(0,ci.prog-24),e=Math.min(ci.len,ci.prog);ctx.beginPath();ci.dir===0?(ctx.moveTo(ci.x+s,ci.y),ctx.lineTo(ci.x+e,ci.y)):(ctx.moveTo(ci.x,ci.y+s),ctx.lineTo(ci.x,ci.y+e));ctx.strokeStyle=ci.col+'aa';ctx.lineWidth=1.2;ctx.stroke();ctx.beginPath();ctx.arc(ci.dir===0?ci.x+e:ci.x,ci.dir===0?ci.y:ci.y+e,3,0,Math.PI*2);ctx.fillStyle=ci.col;ctx.fill();});
+    for(let i=0;i<pts.length;i++){for(let j=i+1;j<pts.length;j++){const dx=pts[i].x-pts[j].x,dy=pts[i].y-pts[j].y,d=Math.sqrt(dx*dx+dy*dy);if(d<120){ctx.beginPath();ctx.moveTo(pts[i].x,pts[i].y);ctx.lineTo(pts[j].x,pts[j].y);ctx.strokeStyle=th.a+(Math.floor((1-d/120)*28).toString(16).padStart(2,'0'));ctx.lineWidth=.5;ctx.stroke();}}ctx.beginPath();ctx.arc(pts[i].x,pts[i].y,pts[i].r,0,Math.PI*2);ctx.fillStyle=th.a+'88';ctx.fill();pts[i].x+=pts[i].vx;pts[i].y+=pts[i].vy;if(pts[i].x<0||pts[i].x>W)pts[i].vx*=-1;if(pts[i].y<0||pts[i].y>H)pts[i].vy*=-1;}
+    const mx=W*.5,my=H*.5,cp=.3+Math.abs(Math.sin(t*.025))*.45;ctx.beginPath();ctx.arc(mx,my,20+Math.sin(t*.04)*5,0,Math.PI*2);ctx.strokeStyle=th.a+(Math.floor(cp*220).toString(16).padStart(2,'0'));ctx.lineWidth=2;ctx.stroke();ctx.beginPath();ctx.arc(mx,my,9,0,Math.PI*2);ctx.fillStyle=th.a+(Math.floor(cp*200).toString(16).padStart(2,'0'));ctx.fill();
+    t++;requestAnimationFrame(draw);
+  })();
+}
+</script>
+</body>
+</html>
